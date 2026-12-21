@@ -195,4 +195,3 @@ mi-memory.ko
 perf_helper.ko
 xiaomi_touch.ko
 goodix_core.ko
-haptic.ko
