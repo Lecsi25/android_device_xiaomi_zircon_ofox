@@ -124,6 +124,7 @@ rt5133-regulator.ko
 rt6160-regulator.ko
 rtc-mt6685.ko
 tee.ko
+miev.ko
 mitee.ko
 mt6375-adc.ko
 mt6375-auxadc.ko
@@ -171,8 +172,6 @@ mtk_rpmsg_mbox.ko
 mtk-mbox.ko
 mtk_tinysys_ipi.ko
 arm_dsu_pmu.ko
-goodix_core.ko
-xiaomi_touch.ko
 gf_spi_tee.ko
 emi.ko
 emi-mpu.ko
@@ -194,3 +193,7 @@ hwid.ko
 simtray.ko
 mi-memory.ko
 perf_helper.ko
+xiaomi_touch.ko
+goodix_core.ko
+gt9895.ko
+haptic.ko

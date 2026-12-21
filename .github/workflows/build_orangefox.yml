@@ -1,0 +1,80 @@
+name: Build OrangeFox Recovery (zircon)
+
+on:
+  workflow_dispatch:
+    inputs:
+      FOX_BRANCH:
+        description: 'OrangeFox sync branch'
+        required: true
+        default: 'fox_12.1'
+      DEVICE_BRANCH:
+        description: 'Device tree branch in Lecsi25 fork'
+        required: true
+        default: 'a15'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Maximize disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Install build packages & repo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex \
+            g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick \
+            lib32ncurses5-dev lib32readline-dev lib32z1-dev libelf-dev \
+            liblz4-tool libncurses5-dev libsdl1.2-dev libssl-dev libxml2 \
+            libxml2-utils lzop pngcrush rsync schedtool squashfs-tools \
+            xsltproc zip zlib1g-dev python3 python-is-python3
+          git lfs install
+          mkdir -p ~/bin
+          curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          chmod a+x ~/bin/repo
+          sudo ln -sf ~/bin/repo /usr/bin/repo
+
+      - name: Sync OrangeFox manifest
+        run: |
+          mkdir -p ~/fox_12.1 && cd ~/fox_12.1
+          git config --global user.name "Lecsi25"
+          git config --global user.email "lecsi25@users.noreply.github.com"
+          repo init --depth=1 -u https://gitlab.com/OrangeFox/Manifest.git \
+            -b ${{ github.event.inputs.FOX_BRANCH }}
+          repo sync -j$(nproc --all) --force-sync --no-tags --no-clone-bundle
+
+      - name: Clone zircon device tree
+        run: |
+          git clone --depth=1 https://github.com/Lecsi25/android_device_xiaomi_zircon_ofox.git \
+            -b ${{ github.event.inputs.DEVICE_BRANCH }} ~/fox_12.1/device/xiaomi/zircon
+
+      - name: Build OrangeFox vendorbootimage
+        run: |
+          cd ~/fox_12.1
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          source build/envsetup.sh
+          lunch twrp_zircon-eng
+          mka vendorbootimage -j$(nproc --all)
+
+      - name: Upload recovery artifacts
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            ~/fox_12.1/out/target/product/zircon/vendor_boot.img
+            ~/fox_12.1/out/target/product/zircon/OrangeFox*.zip
+          name: zircon-ofox-a16-${{ github.run_id }}
+          tag_name: ofox-${{ github.run_id }}
+          fail_on_unmatched_files: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,2 +1,11 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+*.ko binary
+*.so binary
+*.bin binary
+prebuilt/* binary
+recovery/root/system/bin/* binary
+recovery/root/vendor/bin/* binary
+*.sh text eol=lf
+*.rc text eol=lf
+*.mk text eol=lf
+*.yml text eol=lf
