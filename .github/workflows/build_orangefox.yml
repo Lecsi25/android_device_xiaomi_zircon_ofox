@@ -65,9 +65,10 @@ jobs:
           cd ~/fox_12.1
           export ALLOW_MISSING_DEPENDENCIES=true
           export LC_ALL=C
+          set +e
           source build/envsetup.sh
-          source device/xiaomi/zircon/vendorsetup.sh
-          lunch twrp_zircon-eng
+          lunch twrp_zircon-eng || exit 1
+          set -e
           mka vendorbootimage -j$(nproc --all)
 
       - name: Upload recovery artifacts
