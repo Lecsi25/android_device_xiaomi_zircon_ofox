@@ -70,13 +70,15 @@ jobs:
           lunch twrp_zircon-eng || exit 1
           set -e
           mka vendorbootimage -j$(nproc --all)
+          mkdir -p "$GITHUB_WORKSPACE/release_out"
+          cp -v ~/fox_12.1/out/target/product/zircon/vendor_boot.img "$GITHUB_WORKSPACE/release_out/"
+          cp -v ~/fox_12.1/out/target/product/zircon/OrangeFox*.zip "$GITHUB_WORKSPACE/release_out/" || true
+          ls -lh "$GITHUB_WORKSPACE/release_out/"
 
       - name: Upload recovery artifacts
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
-          files: |
-            ~/fox_12.1/out/target/product/zircon/vendor_boot.img
-            ~/fox_12.1/out/target/product/zircon/OrangeFox*.zip
+          files: release_out/*
           name: zircon-ofox-a16-${{ github.run_id }}
           tag_name: ofox-${{ github.run_id }}
           fail_on_unmatched_files: false
